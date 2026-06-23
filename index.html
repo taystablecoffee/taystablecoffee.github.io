@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tay's Table — Mobile Coffee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     EDIT ME — Owner settings
+     - ORDER_FORM_LINK lives in the <a id="orderBtn"> href below
+       (search for "REPLACE THIS LINK")
+     - Venmo + Instagram handles are in the Place an Order section
+     ============================================================ */
+
+  :root{
+    --sage:        #b9c9a8;   /* logo background sage */
+    --sage-deep:   #97ab83;
+    --cream:       #f6f1e4;   /* paper cream */
+    --cream-soft:  #efe7d3;
+    --brown:       #a9764f;   /* logo script brown */
+    --brown-deep:  #7c5333;
+    --espresso:    #3b2a1d;   /* darkest text */
+    --pink:        #d9a7bf;   /* menu script pink */
+    --green-ink:   #4e6b3f;   /* menu heading green */
+    --ink:         #2f2a24;
+    --white:       #fffdf8;
+    --shadow:      rgba(59,42,29,.16);
+    --maxw: 1120px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; scroll-padding-top:78px; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation:none !important; transition:none !important; }
+  }
+  body{
+    margin:0;
+    font-family:'Quicksand', system-ui, sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  h1,h2,h3{ font-family:'Baloo 2', cursive; margin:0; line-height:1.05; }
+  a{ color:inherit; }
+  img{ max-width:100%; display:block; }
+
+  /* ---------- Top nav ---------- */
+  .nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(185,201,168,.94);
+    backdrop-filter:blur(8px);
+    border-bottom:2px solid rgba(124,83,51,.18);
+    box-shadow:0 2px 14px rgba(59,42,29,.08);
+  }
+  .nav-inner{
+    max-width:var(--maxw); margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 22px; gap:14px;
+  }
+  .brand{
+    font-family:'Baloo 2', cursive; font-weight:800;
+    font-size:1.35rem; color:var(--brown-deep);
+    letter-spacing:.3px; white-space:nowrap;
+    text-decoration:none;
+    display:flex; align-items:center; gap:9px;
+  }
+  .brand .bean{ width:26px; height:26px; flex:none; }
+  .nav-links{ display:flex; gap:4px; align-items:center; }
+  .nav-links a{
+    text-decoration:none; font-family:'Quicksand'; font-weight:600;
+    font-size:.95rem; color:var(--espresso);
+    padding:8px 13px; border-radius:999px;
+    transition:background .2s, color .2s, transform .2s;
+  }
+  .nav-links a:hover{ background:var(--white); color:var(--brown-deep); transform:translateY(-1px); }
+  .nav-links a.order-link{
+    background:var(--brown); color:var(--white);
+    box-shadow:0 3px 0 var(--brown-deep);
+  }
+  .nav-links a.order-link:hover{ background:var(--brown-deep); color:var(--white); }
+
+  .menu-toggle{
+    display:none; border:none; background:var(--white);
+    width:42px; height:42px; border-radius:12px; cursor:pointer;
+    box-shadow:0 2px 0 rgba(124,83,51,.3);
+  }
+  .menu-toggle span{ display:block; width:20px; height:2.4px; background:var(--brown-deep); margin:4px auto; border-radius:2px; }
+
+  @media (max-width:860px){
+    .menu-toggle{ display:block; }
+    .nav-links{
+      position:absolute; top:100%; left:0; right:0;
+      flex-direction:column; align-items:stretch;
+      background:rgba(185,201,168,.99);
+      padding:10px 16px 18px; gap:6px;
+      border-bottom:2px solid rgba(124,83,51,.18);
+      max-height:0; overflow:hidden; transition:max-height .3s ease, padding .3s ease;
+    }
+    .nav-links.open{ max-height:420px; }
+    .nav-links a{ padding:12px 14px; }
+  }
+
+  /* ---------- Section scaffolding ---------- */
+  section{ position:relative; }
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 22px; }
+  .eyebrow{
+    font-family:'Caveat', cursive; font-weight:700;
+    font-size:1.7rem; color:var(--brown);
+    line-height:1; margin-bottom:.2em;
+  }
+  .section-title{
+    font-size:clamp(2rem, 5vw, 3.1rem);
+    color:var(--green-ink); font-weight:800;
+    margin-bottom:.4em;
+  }
+
+  /* ---------- HERO / HOME ---------- */
+  #home{
+    background:
+      radial-gradient(120% 90% at 85% 10%, rgba(255,255,255,.35), transparent 60%),
+      var(--sage);
+    padding:120px 0 90px; overflow:hidden;
+  }
+  .hero{
+    display:grid; grid-template-columns:1.05fr .95fr;
+    gap:40px; align-items:center;
+  }
+  .hero-copy .kicker{
+    display:inline-block; font-family:'Caveat'; font-weight:700;
+    font-size:1.9rem; color:var(--brown-deep);
+    background:var(--white); padding:4px 18px; border-radius:999px;
+    box-shadow:0 3px 0 rgba(124,83,51,.25); margin-bottom:18px;
+    transform:rotate(-2deg);
+  }
+  .hero-title{
+    font-size:clamp(3rem, 8vw, 5.6rem);
+    color:var(--brown); line-height:.92;
+    -webkit-text-stroke:2px var(--white);
+    paint-order:stroke fill;
+    text-shadow:5px 6px 0 rgba(124,83,51,.22);
+    margin-bottom:.25em;
+  }
+  .hero-title .table{ display:block; color:var(--brown-deep); -webkit-text-stroke:2px var(--white); }
+  .hero-sub{
+    font-size:1.18rem; max-width:30ch; color:var(--espresso);
+    margin-bottom:28px; font-weight:500;
+  }
+  .hero-ctas{ display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    display:inline-block; text-decoration:none; cursor:pointer;
+    font-family:'Baloo 2'; font-weight:700; font-size:1.05rem;
+    padding:14px 28px; border-radius:999px; border:none;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .btn-primary{ background:var(--brown); color:var(--white); box-shadow:0 5px 0 var(--brown-deep); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 7px 0 var(--brown-deep); }
+  .btn-primary:active{ transform:translateY(2px); box-shadow:0 3px 0 var(--brown-deep); }
+  .btn-ghost{ background:var(--white); color:var(--brown-deep); box-shadow:0 5px 0 rgba(124,83,51,.25); }
+  .btn-ghost:hover{ transform:translateY(-2px); }
+
+  /* The cup illustration (inline SVG, echoes the logo) */
+  .hero-art{ display:flex; justify-content:center; position:relative; }
+  .cup-card{
+    background:var(--white); border-radius:40px;
+    padding:36px; box-shadow:0 18px 40px var(--shadow);
+    border:3px solid rgba(124,83,51,.12);
+    transform:rotate(2deg);
+  }
+  .steam path{ animation:steam 3.5s ease-in-out infinite; transform-origin:center; }
+  .steam path:nth-child(2){ animation-delay:.6s; }
+  .steam path:nth-child(3){ animation-delay:1.2s; }
+  @keyframes steam{
+    0%,100%{ opacity:.35; transform:translateY(0) scaleY(1); }
+    50%{ opacity:.85; transform:translateY(-6px) scaleY(1.08); }
+  }
+  .float-tag{
+    position:absolute; bottom:6%; left:-6%;
+    background:var(--sage-deep); color:var(--white);
+    font-family:'Caveat'; font-weight:700; font-size:1.4rem;
+    padding:8px 18px; border-radius:999px; transform:rotate(-6deg);
+    box-shadow:0 6px 0 rgba(0,0,0,.12);
+  }
+
+  /* ---------- ABOUT ---------- */
+  #about{ background:var(--cream); padding:84px 0; }
+  .about-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; }
+  .about-body p{ font-size:1.1rem; margin:0 0 16px; }
+  .about-points{ list-style:none; padding:0; margin:22px 0 0; display:grid; gap:14px; }
+  .about-points li{
+    display:flex; gap:12px; align-items:flex-start;
+    font-weight:600; color:var(--brown-deep);
+  }
+  .about-points .dot{ flex:none; width:30px; height:30px; border-radius:50%; background:var(--sage); display:grid; place-items:center; font-size:1rem; }
+  .about-card{
+    background:var(--sage); border-radius:32px; padding:40px;
+    box-shadow:0 14px 34px var(--shadow); text-align:center;
+    border:3px dashed rgba(124,83,51,.25);
+  }
+  .about-card .big{ font-family:'Baloo 2'; font-weight:800; font-size:3.6rem; color:var(--brown-deep); line-height:1; }
+  .about-card .small{ font-family:'Caveat'; font-size:1.6rem; color:var(--espresso); }
+  .about-card hr{ border:none; border-top:2px dotted rgba(124,83,51,.4); margin:22px 0; }
+
+  /* ---------- MENU ---------- */
+  #menu{
+    background:
+      radial-gradient(80% 50% at 50% 0%, rgba(217,167,191,.14), transparent 70%),
+      var(--cream-soft);
+    padding:84px 0;
+  }
+  .menu-head{ text-align:center; margin-bottom:46px; }
+  .menu-head .script{ font-family:'Caveat'; font-size:3rem; color:var(--pink); font-weight:700; line-height:.8; }
+  .menu-note{
+    text-align:center; max-width:60ch; margin:0 auto 40px;
+    font-style:italic; color:var(--brown-deep);
+  }
+  .menu-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:22px; }
+  .drink{
+    background:var(--white); border-radius:22px; padding:24px 26px;
+    box-shadow:0 8px 22px rgba(59,42,29,.08);
+    border:2px solid rgba(124,83,51,.08);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .drink:hover{ transform:translateY(-4px); box-shadow:0 14px 30px rgba(59,42,29,.14); }
+  .drink h3{
+    font-family:'Baloo 2'; font-size:1.4rem; color:var(--green-ink);
+    margin-bottom:.3em; letter-spacing:.3px;
+  }
+  .drink p{ margin:0; font-size:.98rem; color:var(--espresso); }
+  .drink .tag{
+    display:inline-block; font-family:'Caveat'; font-weight:700;
+    color:var(--brown); font-size:1.15rem; margin-top:10px;
+  }
+  .special-bucket{
+    grid-column:1 / -1;
+    background:var(--sage);
+    border:2px dashed rgba(124,83,51,.35);
+    text-align:center;
+  }
+  .special-bucket h3{ color:var(--brown-deep); font-size:1.7rem; }
+  .special-bucket p{ max-width:52ch; margin:0 auto; }
+  .special-bucket .tag{ font-size:1.4rem; }
+  .special-flag{
+    display:inline-block; background:var(--brown); color:var(--white);
+    font-family:'Baloo 2'; font-weight:800; font-size:.85rem;
+    letter-spacing:.4px; padding:5px 16px; border-radius:999px;
+    margin-bottom:12px; box-shadow:0 3px 0 var(--brown-deep);
+  }
+  @media (max-width:860px){
+    .special-bucket{ grid-column:1 / -1; }
+  }
+
+  /* ---------- PLACE AN ORDER ---------- */
+  #order{ background:var(--sage); padding:84px 0; }
+  .order-card{
+    background:var(--white); border-radius:34px;
+    max-width:760px; margin:0 auto; padding:46px;
+    box-shadow:0 20px 44px var(--shadow);
+    text-align:center; position:relative; overflow:hidden;
+    border:3px solid rgba(124,83,51,.12);
+  }
+  .deal-badge{
+    display:inline-block; background:var(--brown); color:var(--white);
+    font-family:'Baloo 2'; font-weight:800; font-size:1.05rem;
+    padding:8px 22px; border-radius:999px; transform:rotate(-2deg);
+    box-shadow:0 4px 0 var(--brown-deep); margin-bottom:20px;
+  }
+  .order-card h2{ font-size:clamp(1.8rem,4vw,2.6rem); color:var(--green-ink); margin-bottom:.3em; }
+  .price-line{ font-family:'Baloo 2'; font-weight:800; color:var(--brown); font-size:2.4rem; line-height:1; margin:6px 0 4px; }
+  .price-line span{ font-size:1.1rem; color:var(--espresso); font-family:'Quicksand'; font-weight:600; }
+  .order-body{ max-width:54ch; margin:18px auto 24px; color:var(--espresso); }
+  .order-body strong{ color:var(--brown-deep); }
+  .pay-row{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:28px; }
+  .pay-chip{
+    background:var(--cream); border-radius:14px; padding:10px 18px;
+    font-weight:700; color:var(--brown-deep); font-size:.95rem;
+    border:2px solid rgba(124,83,51,.15);
+  }
+  .pay-chip b{ color:var(--espresso); }
+  #orderBtn{ font-size:1.2rem; padding:18px 40px; }
+  .order-fineprint{ margin-top:18px; font-size:.86rem; color:var(--brown-deep); }
+
+  /* ---------- CONTACT ---------- */
+  #contact{ background:var(--espresso); color:var(--cream); padding:74px 0 40px; }
+  #contact .section-title{ color:var(--cream); }
+  #contact .eyebrow{ color:var(--sage); }
+  .socials{ display:flex; gap:16px; flex-wrap:wrap; margin:26px 0 14px; }
+  .social{
+    display:flex; align-items:center; gap:11px; text-decoration:none;
+    background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.16);
+    padding:14px 20px; border-radius:16px; color:var(--cream);
+    font-weight:600; transition:background .2s, transform .2s;
+  }
+  .social:hover{ background:rgba(255,255,255,.13); transform:translateY(-2px); }
+  .social svg{ width:24px; height:24px; flex:none; }
+  .contact-grid{ display:grid; grid-template-columns:1.2fr 1fr; gap:40px; align-items:start; }
+  .contact-blurb{ font-size:1.05rem; max-width:42ch; }
+  .footer-bottom{
+    border-top:1px solid rgba(255,255,255,.12);
+    margin-top:46px; padding-top:22px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-size:.85rem; color:rgba(246,241,228,.7);
+  }
+
+  @media (max-width:860px){
+    .hero, .about-grid, .menu-grid, .contact-grid{ grid-template-columns:1fr; }
+    .hero-art{ order:-1; }
+    .cup-card{ transform:rotate(0); }
+    .float-tag{ left:2%; }
+    .order-card{ padding:32px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#home" class="brand">
+      <svg class="bean" viewBox="0 0 32 32" aria-hidden="true">
+        <ellipse cx="16" cy="16" rx="11" ry="14" fill="#7c5333"/>
+        <path d="M16 4 C11 9 21 14 16 28" stroke="#f6f1e4" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      Tay's Table
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#menu">Menu</a>
+      <a href="#order" class="order-link">Place an Order</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= HOME / HERO ================= -->
+<section id="home">
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <span class="kicker">Mobile coffee, made with love</span>
+      <h1 class="hero-title">tay's<span class="table">table</span></h1>
+      <p class="hero-sub">Hand-crafted specialty lattes brought right to you — cozy flavors, good vibes, and a little sweetness in every cup.</p>
+      <div class="hero-ctas">
+        <a href="#order" class="btn btn-primary">Place an order</a>
+        <a href="#menu" class="btn btn-ghost">See the menu</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="cup-card">
+        <svg width="260" height="240" viewBox="0 0 260 240" role="img" aria-label="Steaming cup of coffee">
+          <!-- steam -->
+          <g class="steam" stroke="#7c5333" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8">
+            <path d="M108 40 q-10 -14 0 -28"/>
+            <path d="M130 40 q-10 -14 0 -28"/>
+            <path d="M152 40 q-10 -14 0 -28"/>
+          </g>
+          <!-- saucer -->
+          <ellipse cx="130" cy="206" rx="92" ry="20" fill="#efe7d3" stroke="#3b2a1d" stroke-width="4"/>
+          <!-- handle -->
+          <path d="M196 110 q44 6 36 46 q-8 32 -42 28" fill="none" stroke="#3b2a1d" stroke-width="9"/>
+          <path d="M196 116 q34 6 28 38 q-6 24 -32 22" fill="none" stroke="#f6f1e4" stroke-width="5"/>
+          <!-- cup body -->
+          <path d="M64 92 H198 L186 176 q-4 26 -56 26 q-52 0 -56 -26 Z" fill="#f6f1e4" stroke="#3b2a1d" stroke-width="5"/>
+          <!-- coffee surface -->
+          <ellipse cx="131" cy="96" rx="67" ry="16" fill="#a9764f" stroke="#3b2a1d" stroke-width="5"/>
+          <ellipse cx="131" cy="94" rx="52" ry="10" fill="#7c5333"/>
+          <!-- little smile shine -->
+          <path d="M96 150 q34 22 70 0" fill="none" stroke="#caa988" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="float-tag">fresh &amp; local ☕</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <div class="wrap about-grid">
+    <div class="about-body">
+      <div class="eyebrow">our little story</div>
+      <h2 class="section-title">About Tay's Table</h2>
+      <p>Tay's Table is a mobile coffee shop built on one simple idea: great coffee should come to <em>you</em>, made by hand and served with a smile.</p>
+      <p>Every drink on our menu is crafted from scratch with quality espresso, your choice of milk, and the cozy, dessert-inspired flavors we can't stop dreaming up. Think carrot cake, cinnamon buns, and cookies &amp; cream — but in a cup.</p>
+      <ul class="about-points">
+        <li><span class="dot">☕</span> Specialty lattes made fresh to order</li>
+        <li><span class="dot">🌿</span> Milk of your choice, always</li>
+        <li><span class="dot">🤎</span> Local, friendly, and a little obsessed with flavor</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <div class="big">12+</div>
+      <div class="small">signature flavors on rotation</div>
+      <hr/>
+      <div class="big">100%</div>
+      <div class="small">made-to-order, every cup</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MENU ================= -->
+<section id="menu">
+  <div class="wrap">
+    <div class="menu-head">
+      <div class="eyebrow">what we're pouring</div>
+      <h2 class="section-title">Specialty Lattes</h2>
+      <div class="script">the menu</div>
+    </div>
+    <p class="menu-note">Every latte starts with espresso and your milk of choice. Available hot or iced — just ask!</p>
+    <div class="menu-grid">
+
+      <div class="drink special-bucket">
+        <span class="special-flag">⭐ This week's special</span>
+        <h3>Iced Latte Buckets 🪣</h3>
+        <p>Freshly crafted iced lattes served by the bucket — a full 24&nbsp;oz of your favorite flavor, perfect for sharing (or not!).</p>
+        <span class="tag">$5 — limited-time deal, this week only!</span>
+      </div>
+
+      <div class="drink">
+        <h3>Carrot Cake Latte</h3>
+        <p>Espresso with milk of choice, brown sugar, cinnamon, a hint of carrot &amp; pineapple, and caramel — topped with cream cheese cold foam and cinnamon.</p>
+      </div>
+
+      <div class="drink">
+        <h3>Cinnamon Bun Latte</h3>
+        <p>Espresso with milk of choice, brown sugar, cinnamon, white chocolate, and caramel — topped with vanilla cold foam and cinnamon.</p>
+      </div>
+
+      <div class="drink">
+        <h3>Cookies &amp; Cream Latte</h3>
+        <p>Espresso with milk of choice and cookies-and-cream flavoring — topped with vanilla cold foam, white &amp; dark chocolate drizzle, and Oreo crumbles.</p>
+      </div>
+
+      <div class="drink">
+        <h3>Chocolate Dipped Strawberry Latte</h3>
+        <p>Espresso with milk of choice, strawberry flavoring, and dark chocolate mocha — topped with vanilla cold foam and freeze-dried strawberries.</p>
+      </div>
+
+      <div class="drink">
+        <h3>Strawberry Cheesecake Latte</h3>
+        <p>Espresso with milk of choice, strawberry and cheesecake flavoring — topped with cream cheese cold foam, graham cracker crumbs, and dried strawberry.</p>
+      </div>
+
+      <div class="drink">
+        <h3>Banana Pudding Latte</h3>
+        <p>Espresso with milk of choice, banana, vanilla, and cookie butter flavoring — topped with vanilla cold foam, white chocolate, and graham cracker crumbs.</p>
+      </div>
+
+      <div class="drink">
+        <h3>Brown Sugar Cookie Butter Latte</h3>
+        <p>Espresso with milk of choice, brown sugar, and cookie butter flavoring — topped with caramel drizzle, vanilla cold foam, and cinnamon.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLACE AN ORDER ================= -->
+<section id="order">
+  <div class="wrap">
+    <div class="order-card">
+      <span class="deal-badge">🪣 Limited-time deal</span>
+      <h2>Place an Order</h2>
+      <div class="price-line">$5 <span>/ 24&nbsp;oz bucket</span></div>
+      <p class="order-body">
+        Freshly crafted iced lattes served by the bucket. Each bucket is 24&nbsp;oz and priced at <strong>$5 as a limited-time deal</strong> — promotional pricing available <strong>this week only!</strong>
+        Submit your preorder below and we'll contact you with pickup details and order confirmation.
+      </p>
+
+      <div class="pay-row">
+        <div class="pay-chip">💸 Pay via Venmo: <b>@taystablecoffee</b></div>
+        <div class="pay-chip">📩 Questions / other payment: <b>@taystablecoffee</b></div>
+      </div>
+
+      <p class="order-body" style="margin-top:0;">
+        <strong>Pickup is only confirmed once payment is sent to @taystablecoffee on Venmo.</strong>
+        For alternative payments, message <strong>@taystablecoffee</strong> on Instagram. 🤎☕
+      </p>
+
+      <!-- ====== REPLACE THIS LINK each week ====== -->
+      <a id="orderBtn"
+         class="btn btn-primary"
+         href="https://docs.google.com/forms/d/e/1FAIpQLSdUqD-f_OV1FGQvYptLQLdCiYAxYoIX-lq4tlq7c5ZyKCyx0Q/viewform"
+         target="_blank" rel="noopener">
+        Submit your preorder →
+      </a>
+      <p class="order-fineprint">Opens this week's Google Form in a new tab.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT / SOCIALS ================= -->
+<footer id="contact">
+  <div class="wrap contact-grid">
+    <div>
+      <div class="eyebrow">say hi</div>
+      <h2 class="section-title">Contact &amp; Socials</h2>
+      <p class="contact-blurb">Questions, custom orders, or just want to say hello? We'd love to hear from you. Follow along for weekly menus, pop-up locations, and new flavor drops.</p>
+    </div>
+    <div>
+      <div class="socials">
+        <a class="social" href="https://www.instagram.com/taystablecoffee/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>@taystablecoffee</span>
+        </a>
+        <a class="social" href="https://venmo.com/taystablecoffee" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3c.7 1.1 1 2.3 1 3.8 0 4.7-4 10.8-7.3 15.2H6.4L3.4 4.7l6.5-.6 1.6 12.7c1.5-2.4 3.3-6.2 3.3-8.8 0-1.4-.2-2.4-.6-3.2L19 3z"/></svg>
+          <span>@taystablecoffee</span>
+        </a>
+        <a class="social" href="#order">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H7l-3 3V4z"/></svg>
+          <span>Place an order</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© <span id="year"></span> Tay's Table — Mobile Coffee</span>
+    <span>Made with brown sugar &amp; love 🤎</span>
+  </div>
+</footer>
+
+<script>
+  // Mobile nav toggle
+  const toggle = document.getElementById('menuToggle');
+  const links  = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  // Close menu after tapping a link (mobile)
+  links.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => links.classList.remove('open'))
+  );
+  // Year
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
